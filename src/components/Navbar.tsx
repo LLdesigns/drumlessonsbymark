@@ -1,48 +1,41 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button } from './ui'
+import { scrollToSection } from '../lib/marketing'
+
+const NAV_LINKS = [
+  { id: 'info-section', label: 'Lessons' },
+  { id: 'about-section', label: 'About Mark' },
+  { id: 'media-section', label: 'Watch' },
+  { id: 'pricing-section', label: 'Pricing' },
+  { id: 'contact-section', label: 'Contact' },
+] as const
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
-  }
+  const closeMenu = () => setIsMenuOpen(false)
 
-  const closeMenu = () => {
-    setIsMenuOpen(false)
-  }
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
+  const goTo = (sectionId: string) => {
+    scrollToSection(sectionId)
     closeMenu()
   }
 
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isMenuOpen) {
-        closeMenu()
-      }
-    }
+    const onScroll = () => setIsScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-    const handleClickOutside = (e: MouseEvent) => {
-      const sidePanel = document.querySelector('.navbar-sidepanel')
-      const menuBtn = document.querySelector('.navbar-menu-btn')
-      
-      if (isMenuOpen && sidePanel && menuBtn && 
-          !sidePanel.contains(e.target as Node) && 
-          !menuBtn.contains(e.target as Node)) {
-        closeMenu()
-      }
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isMenuOpen) closeMenu()
     }
 
     if (isMenuOpen) {
       document.body.style.overflow = 'hidden'
       document.addEventListener('keydown', handleEscape)
-      document.addEventListener('mousedown', handleClickOutside)
     } else {
       document.body.style.overflow = ''
     }
@@ -50,57 +43,90 @@ const Navbar = () => {
     return () => {
       document.body.style.overflow = ''
       document.removeEventListener('keydown', handleEscape)
-      document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [isMenuOpen])
 
   return (
-    <nav className="navbar-demo transparent">
-      <div className="navbar-logo">
-        <img src="/logoMP.svg" alt="Mark Proctor Logo" className="logo-img-svg" />
-        <span className="navbar-title">Mark Proctor</span>
+    <header className={`mkt-nav${isScrolled ? ' is-scrolled' : ''}${isMenuOpen ? ' is-open' : ''}`}>
+      <div className="mkt-nav__inner">
+        <a
+          className="mkt-nav__brand"
+          href="#hero"
+          onClick={(e) => {
+            e.preventDefault()
+            goTo('hero')
+          }}
+        >
+          <img src="/logoMP.svg" alt="" className="mkt-nav__logo" />
+          <span>
+            <strong>Drum Lessons by Mark</strong>
+            <em>Claremore & Tulsa</em>
+          </span>
+        </a>
+
+        <nav className="mkt-nav__links" aria-label="Primary">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                goTo(link.id)
+              }}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="mkt-nav__actions">
+          <Link to="/login" className="mkt-nav__login" onClick={closeMenu}>
+            Student login
+          </Link>
+          <button type="button" className="mkt-btn mkt-btn--gold mkt-nav__cta" onClick={() => goTo('contact-section')}>
+            Book a lesson
+          </button>
+          <button
+            type="button"
+            className="mkt-nav__menu"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="mkt-mobile-menu"
+            onClick={() => setIsMenuOpen((open) => !open)}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
       </div>
-      <ul className="navbar-links">
-        <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('hero') }}>Home</a></li>
-        <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('info-section') }}>What You Learn</a></li>
-        <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('pricing-section') }}>Prices</a></li>
-        <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('about-section') }}>About Me</a></li>
-        <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('media-section') }}>Media</a></li>
-        <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('contact-section') }}>Contact</a></li>
-        <li><Link to="/login" onClick={closeMenu}>Login</Link></li>
-      </ul>
-      <Button 
-        className="navbar-menu-btn" 
-        aria-label="Open menu" 
-        onClick={toggleMenu}
-        variant="tertiary"
-        style={{ background: 'transparent', border: 'none', padding: 0 }}
+
+      <div
+        id="mkt-mobile-menu"
+        className={`mkt-nav__drawer${isMenuOpen ? ' is-open' : ''}`}
+        hidden={!isMenuOpen}
       >
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect y="7" width="32" height="3.5" rx="1.75" fill="var(--primary)"/>
-          <rect y="14" width="32" height="3.5" rx="1.75" fill="var(--primary)"/>
-          <rect y="21" width="32" height="3.5" rx="1.75" fill="var(--primary)"/>
-        </svg>
-      </Button>
-      <div className={`navbar-sidepanel ${isMenuOpen ? 'open' : ''}`} tabIndex={-1}>
-        <Button 
-          className="sidepanel-close" 
-          aria-label="Close menu" 
-          onClick={closeMenu}
-          variant="tertiary"
-          style={{ background: 'transparent', border: 'none', padding: 0, fontSize: 'var(--font-size-2xl)' }}
-        >&times;</Button>
-        <ul className="sidepanel-links">
-          <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('hero') }}>Home</a></li>
-          <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('info-section') }}>What You Learn</a></li>
-          <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('pricing-section') }}>Prices</a></li>
-          <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('about-section') }}>About Me</a></li>
-          <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('media-section') }}>Media</a></li>
-          <li><a href="#" onClick={(e) => { e.preventDefault(); scrollToSection('contact-section') }}>Contact</a></li>
-          <li><Link to="/login" onClick={closeMenu}>Login</Link></li>
-        </ul>
+        <nav aria-label="Mobile">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                goTo(link.id)
+              }}
+            >
+              {link.label}
+            </a>
+          ))}
+          <Link to="/login" onClick={closeMenu}>
+            Student login
+          </Link>
+          <button type="button" className="mkt-btn mkt-btn--gold" onClick={() => goTo('contact-section')}>
+            Book a lesson
+          </button>
+        </nav>
       </div>
-    </nav>
+    </header>
   )
 }
 

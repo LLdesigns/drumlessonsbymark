@@ -2,21 +2,23 @@ import { useEffect } from 'react'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
 import InfoSection from '../components/InfoSection'
-import PricingSection from '../components/PricingSection'
-import TestimonialsSection from '../components/TestimonialsSection'
-import ResultsSection from '../components/ResultsSection'
-import CTASection from '../components/CTASection'
 import AboutSection from '../components/AboutSection'
 import MediaSection from '../components/MediaSection'
+import TestimonialsSection from '../components/TestimonialsSection'
+import PricingSection from '../components/PricingSection'
+import FAQSection from '../components/FAQSection'
 import ContactSection from '../components/ContactSection'
 import Footer from '../components/Footer'
 import ScrollToTopButton from '../components/ScrollToTopButton'
 import { applyThemeMode, resolveThemeMode } from '../lib/theme-preference'
 import { useThemeStore } from '../store/themeStore'
+import { useMarketingReveal } from '../lib/marketing'
+import '../lib/marketing.css'
 
 function Home() {
+  useMarketingReveal()
+
   useEffect(() => {
-    // Public marketing page stays on the original dark presentation
     applyThemeMode('dark')
     return () => {
       const { preference } = useThemeStore.getState()
@@ -26,16 +28,18 @@ function Home() {
 
   return (
     <div className="home">
+      <a className="mkt-skip" href="#main-content">
+        Skip to content
+      </a>
       <Navbar />
-      <main>
+      <main id="main-content">
         <Hero />
         <InfoSection />
-        <PricingSection />
-        <TestimonialsSection />
-        <ResultsSection />
-        <CTASection />
         <AboutSection />
         <MediaSection />
+        <TestimonialsSection />
+        <PricingSection />
+        <FAQSection />
         <ContactSection />
       </main>
       <Footer />

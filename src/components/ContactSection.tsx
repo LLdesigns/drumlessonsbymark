@@ -1,7 +1,13 @@
 import { useState, useRef } from 'react'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { submitWebsiteContactInquiry } from '../lib/contact-inquiry'
-import { TextField, Textarea, Button } from './ui'
+import { TextField, Textarea } from './ui'
+import {
+  STUDIO_EMAIL,
+  STUDIO_EMAIL_HREF,
+  STUDIO_PHONE_DISPLAY,
+  STUDIO_PHONE_TEL,
+} from '../lib/marketing'
 
 const ContactSection = () => {
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -67,31 +73,52 @@ const ContactSection = () => {
   }
 
   return (
-    <section id="contact-section" className="contact-section">
-      <div className="contact-container">
-        <div className="contact-info">
-          <h2 className="contact-title">Get in Touch</h2>
-          <p className="contact-desc">
-            Send a message to schedule your first lesson — Mark will see it in his studio Messages
-            and get notified right away.
+    <section id="contact-section" className="mkt-section mkt-contact">
+      <div className="mkt-wrap mkt-contact__grid">
+        <div className="mkt-contact__intro" data-reveal>
+          <p className="mkt-kicker">Start here</p>
+          <h2>Tell Mark who the lessons are for.</h2>
+          <p>
+            Share the student’s age, experience, and what they want to play. Mark will follow up
+            to talk through the next step.
           </p>
+          <dl className="mkt-contact__details">
+            <div>
+              <dt>Call</dt>
+              <dd>
+                <a href={STUDIO_PHONE_TEL}>{STUDIO_PHONE_DISPLAY}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>
+                <a href={STUDIO_EMAIL_HREF}>{STUDIO_EMAIL}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Lessons</dt>
+              <dd>Claremore and Tulsa, Oklahoma</dd>
+            </div>
+          </dl>
         </div>
+
         {!isSubmitted ? (
-          <form className="contact-form" onSubmit={handleSubmit}>
-            <div className="contact-row">
-              <TextField name="firstName" placeholder="First name" required />
-              <TextField name="lastName" placeholder="Last name" required />
+          <form className="mkt-contact__form" onSubmit={handleSubmit} data-reveal>
+            <div className="mkt-contact__row">
+              <TextField name="firstName" id="firstName" label="First name" required />
+              <TextField name="lastName" id="lastName" label="Last name" required />
             </div>
-            <div className="contact-row">
-              <TextField name="email" type="email" placeholder="Email" fullWidth required />
-            </div>
-            <div className="contact-row">
-              <TextField name="phone" type="tel" placeholder="Phone (optional)" fullWidth />
-            </div>
-            <div className="contact-row">
-              <Textarea name="message" placeholder="Your message" fullWidth required />
-            </div>
-            <div className="contact-row">
+            <TextField name="email" id="email" type="email" label="Email" fullWidth required />
+            <TextField name="phone" id="phone" type="tel" label="Phone (optional)" fullWidth />
+            <Textarea
+              name="message"
+              id="message"
+              label="What would you like to work on?"
+              placeholder="Age, experience, and goals help Mark reply with a useful next step."
+              fullWidth
+              required
+            />
+            <div className="mkt-contact__captcha">
               <ReCAPTCHA
                 ref={recaptchaRef}
                 sitekey="6LfpRfgrAAAAADKnlAAQ696lz8DB93jBEsx_FHXD"
@@ -102,24 +129,21 @@ const ContactSection = () => {
               />
             </div>
             {error ? (
-              <div className="contact-error" style={{ color: '#ff6b6b', marginTop: '1rem' }}>
+              <div className="mkt-contact__error" role="alert">
                 {error}
               </div>
             ) : null}
-            <Button
+            <button
               type="submit"
-              variant="primary"
-              fullWidth
-              loading={isSubmitting}
+              className="mkt-btn mkt-btn--gold mkt-btn--wide"
               disabled={isSubmitting || !isRecaptchaVerified}
             >
-              {isSubmitting ? 'Sending...' : isRecaptchaVerified ? 'Submit' : 'Complete reCAPTCHA to submit'}
-            </Button>
+              {isSubmitting ? 'Sending...' : isRecaptchaVerified ? 'Send message' : 'Complete reCAPTCHA to send'}
+            </button>
           </form>
         ) : (
-          <div className="contact-success" style={{ display: 'block' }}>
-            Message sent! Mark will see it in his studio portal and get a notification. Thank you
-            for reaching out.
+          <div className="mkt-contact__success" role="status">
+            Message sent. Mark will follow up soon. Thank you for reaching out.
           </div>
         )}
       </div>

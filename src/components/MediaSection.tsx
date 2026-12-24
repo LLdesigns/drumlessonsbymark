@@ -1,36 +1,48 @@
 const VIDEOS = [
-  { id: '_XBFlOTAInY', index: '01', title: 'Drum lesson media video 1' },
-  { id: 'WiKfV8emz80', index: '02', title: 'Drum lesson media video 2' },
-  { id: 'OZ_pyTGl1VQ', index: '03', title: 'Drum lesson media video 3' },
-  { id: 'XpBR_dxXTLw', index: '04', title: 'Drum lesson media video 4' },
+  { id: '_XBFlOTAInY', title: 'Staying right here' },
+  { id: 'WiKfV8emz80', title: 'Pride and Joy' },
+  { id: 'OZ_pyTGl1VQ', title: 'Tap Room Boogie' },
+  { id: 'XpBR_dxXTLw', title: 'Cancun by Noon' },
 ] as const
 
 const MediaSection = () => {
+  const [featured, ...rest] = VIDEOS
+
   return (
-    <section id="media-section" className="media-section" aria-label="Media library">
-      <div className="media-section-inner">
-        <header className="media-section-header">
-          <h2 className="media-section-title">Media</h2>
-          <p className="media-section-subtitle">
-            Performances and clips — watch on the page or open on YouTube.
-          </p>
+    <section id="media-section" className="mkt-section mkt-media" aria-labelledby="media-heading">
+      <div className="mkt-wrap">
+        <header className="mkt-section__head" data-reveal>
+          <p className="mkt-kicker">Watch Mark play</p>
+          <h2 id="media-heading">Hear the pocket before you book the lesson.</h2>
+          <p>Performances and drum covers from Mark’s own playing — useful if you want to know how he sits in a groove.</p>
         </header>
-        <div className="media-library-grid">
-          {VIDEOS.map((v) => (
-            <article key={v.id} className="media-library-card">
-              <div className="media-library-meta">
-                <span className="media-library-index">{v.index}</span>
-                <span className="media-library-badge">Video</span>
-              </div>
-              <div className="media-embed">
+
+        <article className="mkt-media__featured" data-reveal>
+          <div className="mkt-media__frame">
+            <iframe
+              src={`https://www.youtube.com/embed/${featured.id}`}
+              title={featured.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              loading="lazy"
+            />
+          </div>
+          <h3>{featured.title}</h3>
+        </article>
+
+        <div className="mkt-media__grid">
+          {rest.map((video) => (
+            <article key={video.id} className="mkt-media__card" data-reveal>
+              <div className="mkt-media__frame">
                 <iframe
-                  src={`https://www.youtube.com/embed/${v.id}`}
-                  title={v.title}
+                  src={`https://www.youtube.com/embed/${video.id}`}
+                  title={video.title}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   loading="lazy"
                 />
               </div>
+              <h3>{video.title}</h3>
             </article>
           ))}
         </div>

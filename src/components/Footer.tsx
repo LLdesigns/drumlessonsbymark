@@ -1,20 +1,27 @@
+import { Link } from 'react-router-dom'
+import {
+  STUDIO_EMAIL,
+  STUDIO_EMAIL_HREF,
+  STUDIO_PHONE_DISPLAY,
+  STUDIO_PHONE_TEL,
+} from '../lib/marketing'
+
 const Footer = () => {
   return (
-    <footer className="footer-section">
-      <div className="footer-container">
-        <div className="footer-links">
-          <a href="https://www.facebook.com" target="_blank" className="footer-link" aria-label="Facebook">
-            <img src="/facebook.png" alt="Facebook" className="social-icon" />
-          </a>
-          <a href="https://www.instagram.com" target="_blank" className="footer-link" aria-label="Instagram">
-            <img src="/instagram.png" alt="Instagram" className="social-icon" />
-          </a>
+    <footer className="mkt-footer">
+      <div className="mkt-wrap mkt-footer__inner">
+        <div>
+          <img src="/logoMP.svg" alt="" className="mkt-footer__logo" />
+          <p>Private drum lessons with Mark Proctor in Claremore and Tulsa, Oklahoma.</p>
         </div>
-        <div className="footer-contact-container">
-          <div className="footer-location">Claremore, OK &nbsp; | &nbsp; Tulsa, Ok</div>
-          <div className="footer-number" style={{ marginTop: '12px' }}>918-779-9879</div>
-          <div className="footer-email" style={{ marginTop: '12px' }}>mrkprctr@yahoo.com</div>
+        <div className="mkt-footer__contact">
+          <a href={STUDIO_PHONE_TEL}>{STUDIO_PHONE_DISPLAY}</a>
+          <a href={STUDIO_EMAIL_HREF}>{STUDIO_EMAIL}</a>
+          <span>Claremore, OK · Tulsa, OK</span>
         </div>
+        <Link to="/login" className="mkt-footer__login">
+          Student login
+        </Link>
       </div>
     </footer>
   )

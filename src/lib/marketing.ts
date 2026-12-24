@@ -24,16 +24,31 @@ export function useMarketingReveal() {
       return
     }
 
+    const siblingIndex = new Map<Element, number>()
+    nodes.forEach((node) => {
+      const explicitDelay = node.dataset.revealDelay
+      if (explicitDelay) {
+        node.style.setProperty('--reveal-delay', `${explicitDelay}ms`)
+        return
+      }
+
+      const parent = node.parentElement
+      if (!parent) return
+
+      const index = siblingIndex.get(parent) ?? 0
+      siblingIndex.set(parent, index + 1)
+      node.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 80}ms`)
+    })
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed')
-            observer.unobserve(entry.target)
-          }
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-revealed')
+          observer.unobserve(entry.target)
         })
       },
-      { threshold: 0.16, rootMargin: '0px 0px -8% 0px' },
+      { threshold: 0.14, rootMargin: '0px 0px -6% 0px' },
     )
 
     nodes.forEach((node) => observer.observe(node))

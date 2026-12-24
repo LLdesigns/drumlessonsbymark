@@ -9,7 +9,7 @@ import {
 const Footer = () => {
   return (
     <footer className="mkt-footer">
-      <div className="mkt-wrap mkt-footer__inner">
+      <div className="mkt-wrap mkt-footer__inner" data-reveal>
         <div>
           <img src="/logoMP.svg" alt="" className="mkt-footer__logo" />
           <p>Private drum lessons with Mark Proctor in Claremore and Tulsa, Oklahoma.</p>
